@@ -103,5 +103,5 @@ O projeto continua em desenvolvimento. As próximas etapas envolvem ampliar os t
 
 ## Considerações finais
 
-Este projeto representa uma etapa importante do meu aprendizado. Cada funcionalidade implementada tem contribuído para entender melhor como funciona o desenvolvimento de APIs e como transformar conceitos estudados em soluções práticas.
+Este projeto está sendo construído aos poucos e tem ajudado muito no nosso aprendizado, permitindo colocar em prática conceitos importantes do desenvolvimento de APIs e transformar a teoria em soluções reais.
 
