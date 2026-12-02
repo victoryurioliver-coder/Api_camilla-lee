@@ -1,15 +1,9 @@
 
 # API Camila Lee
 
-Olá! Este é um projeto que estou desenvolvendo como parte da minha evolução nos estudos de desenvolvimento backend.
-
-A ideia é construir uma API utilizando Python, Django e Django REST Framework, colocando em prática os conhecimentos que venho adquirindo sobre criação de sistemas, organização de código, comunicação entre aplicações e gerenciamento de dados.
-
-## Sobre o projeto
-
 A API foi criada para trabalhar com o gerenciamento de mensagens e depoimentos. Durante o desenvolvimento, estou implementando funcionalidades que permitem cadastrar, consultar, atualizar e excluir informações.
 
-Mais do que desenvolver as funcionalidades, o objetivo é entender como cada parte de uma API funciona e como organizar um projeto de forma clara e eficiente.
+O objetivo é entender como cada parte de uma API funciona e como organizar um projeto de forma clara e eficiente.
 
 ## Tecnologias utilizadas
 
