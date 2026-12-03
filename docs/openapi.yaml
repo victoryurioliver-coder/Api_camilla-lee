@@ -1,0 +1,1210 @@
+openapi: 3.0.3
+info:
+  title: API Camila Lee
+  version: 1.0.0
+  description: 'API REST do site da Camila Lee: usuários e perfis, login com JWT,
+    mensagens, depoimentos, recuperação de senha e histórico de logins.'
+paths:
+  /api/admin/logins/:
+    get:
+      operationId: admin_logins_list
+      description: 'Histórico de logins (somente ADMIN). Filtros: status, search,
+        data_inicio, data_fim.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qual campo usar ao ordenar os resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Um termo de busca.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHistoricoLoginList'
+          description: ''
+  /api/admin/logins/resumo/:
+    get:
+      operationId: admin_logins_resumo_retrieve
+      description: 'Indicadores de acesso (padrão: últimos 30 dias).'
+      parameters:
+      - in: query
+        name: dias
+        schema:
+          type: integer
+        description: Janela em dias (1 a 365). Padrão 30.
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+          description: ''
+  /api/admin/usuarios/:
+    get:
+      operationId: admin_usuarios_list
+      description: 'Gestão de usuários (somente ADMIN). Filtros: perfil, is_active,
+        search, ordering.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qual campo usar ao ordenar os resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Um termo de busca.
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminUsuarioList'
+          description: ''
+  /api/admin/usuarios/{id}/:
+    get:
+      operationId: admin_usuarios_retrieve
+      description: 'Gestão de usuários (somente ADMIN). Filtros: perfil, is_active,
+        search, ordering.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este usuario.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUsuario'
+          description: ''
+    put:
+      operationId: admin_usuarios_update
+      description: 'Gestão de usuários (somente ADMIN). Filtros: perfil, is_active,
+        search, ordering.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este usuario.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUsuarioRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUsuario'
+          description: ''
+    patch:
+      operationId: admin_usuarios_partial_update
+      description: 'Gestão de usuários (somente ADMIN). Filtros: perfil, is_active,
+        search, ordering.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este usuario.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminUsuarioRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUsuario'
+          description: ''
+    delete:
+      operationId: admin_usuarios_destroy
+      description: 'Gestão de usuários (somente ADMIN). Filtros: perfil, is_active,
+        search, ordering.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este usuario.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/cadastro/:
+    post:
+      operationId: auth_cadastro_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CadastroRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cadastro'
+          description: ''
+  /api/auth/esqueci-senha/:
+    post:
+      operationId: auth_esqueci_senha_create
+      description: Envia um código de 6 dígitos por e-mail. A resposta é sempre a
+        mesma (não revela se o e-mail existe).
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EsqueciSenhaRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+          description: ''
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: Login por e-mail e senha. Registra cada tentativa no histórico
+        de logins.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/redefinir-senha/:
+    post:
+      operationId: auth_redefinir_senha_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RedefinirSenhaRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+          description: ''
+  /api/auth/refresh/:
+    post:
+      operationId: auth_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/depoimentos/:
+    get:
+      operationId: depoimentos_list
+      description: Leitura pública; criar/editar/excluir somente ADMIN.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qual campo usar ao ordenar os resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Um termo de busca.
+        schema:
+          type: string
+      tags:
+      - depoimentos
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDepoimentoList'
+          description: ''
+    post:
+      operationId: depoimentos_create
+      description: Leitura pública; criar/editar/excluir somente ADMIN.
+      tags:
+      - depoimentos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepoimentoRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Depoimento'
+          description: ''
+  /api/depoimentos/{id}/:
+    get:
+      operationId: depoimentos_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - depoimentos
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Depoimento'
+          description: ''
+    put:
+      operationId: depoimentos_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - depoimentos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepoimentoRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Depoimento'
+          description: ''
+    patch:
+      operationId: depoimentos_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - depoimentos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDepoimentoRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Depoimento'
+          description: ''
+    delete:
+      operationId: depoimentos_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - depoimentos
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/mensagem/:
+    get:
+      operationId: mensagem_list
+      description: 'Lista (só as suas; ADMIN vê todas) e envia mensagens. Filtros:
+        servico, nome, data_inicio, data_fim.'
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Qual campo usar ao ordenar os resultados.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: Um termo de busca.
+        schema:
+          type: string
+      tags:
+      - mensagem
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMensagemList'
+          description: ''
+    post:
+      operationId: mensagem_create
+      description: 'Lista (só as suas; ADMIN vê todas) e envia mensagens. Filtros:
+        servico, nome, data_inicio, data_fim.'
+      tags:
+      - mensagem
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MensagemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensagem'
+          description: ''
+  /api/mensagem/{id}/:
+    get:
+      operationId: mensagem_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mensagem
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensagem'
+          description: ''
+    put:
+      operationId: mensagem_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mensagem
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MensagemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensagem'
+          description: ''
+    patch:
+      operationId: mensagem_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mensagem
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMensagemRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensagem'
+          description: ''
+    delete:
+      operationId: mensagem_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mensagem
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/saude/:
+    get:
+      operationId: saude_retrieve
+      description: Health check para monitoramento da hospedagem.
+      tags:
+      - saude
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+          description: ''
+  /api/usuarios/me/:
+    get:
+      operationId: usuarios_me_retrieve
+      tags:
+      - usuarios
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+          description: ''
+    put:
+      operationId: usuarios_me_update
+      tags:
+      - usuarios
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+          description: ''
+    patch:
+      operationId: usuarios_me_partial_update
+      tags:
+      - usuarios
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUsuarioRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+          description: ''
+    delete:
+      operationId: usuarios_me_destroy
+      tags:
+      - usuarios
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    AdminUsuario:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          readOnly: true
+        telefone:
+          type: string
+          maxLength: 30
+        perfil:
+          type: string
+        is_active:
+          type: boolean
+        criado_em:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - criado_em
+      - email
+      - id
+      - nome
+      - perfil
+      - telefone
+    AdminUsuarioRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 120
+        telefone:
+          type: string
+          minLength: 1
+          maxLength: 30
+        perfil:
+          type: string
+          minLength: 1
+        is_active:
+          type: boolean
+      required:
+      - nome
+      - perfil
+      - telefone
+    Cadastro:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          maxLength: 180
+        telefone:
+          type: string
+          maxLength: 30
+      required:
+      - email
+      - id
+      - nome
+      - telefone
+    CadastroRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 180
+        telefone:
+          type: string
+          minLength: 1
+          maxLength: 30
+        senha:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - nome
+      - senha
+      - telefone
+    Depoimento:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 100
+        profissao:
+          type: string
+          maxLength: 120
+        mensagem:
+          type: string
+          maxLength: 2000
+        criado_em:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - criado_em
+      - id
+      - mensagem
+      - nome
+      - profissao
+    DepoimentoRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        profissao:
+          type: string
+          minLength: 1
+          maxLength: 120
+        mensagem:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - mensagem
+      - nome
+      - profissao
+    EsqueciSenhaRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    HistoricoLogin:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        usuario:
+          type: integer
+          nullable: true
+        usuario_nome:
+          type: string
+          readOnly: true
+          default: ''
+        usuario_email:
+          type: string
+          readOnly: true
+        ip:
+          type: string
+          maxLength: 45
+        sistema_operacional:
+          type: string
+          maxLength: 100
+        navegador:
+          type: string
+          maxLength: 100
+        dispositivo:
+          type: string
+          maxLength: 150
+        localizacao:
+          type: string
+          maxLength: 150
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        data_hora:
+          type: string
+          format: date-time
+      required:
+      - id
+      - status
+      - usuario_email
+      - usuario_nome
+    LoginRequest:
+      type: object
+      description: Login com {"email", "senha"} -> access + refresh + dados do usuário.
+      properties:
+        email:
+          type: string
+          writeOnly: true
+          minLength: 1
+        senha:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - senha
+    LogoutRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    Mensagem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        usuario:
+          type: integer
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 100
+        servico:
+          $ref: '#/components/schemas/ServicoEnum'
+        mensagem:
+          type: string
+          maxLength: 1000
+        criado_em:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - criado_em
+      - id
+      - mensagem
+      - servico
+      - usuario
+    MensagemRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 100
+        servico:
+          $ref: '#/components/schemas/ServicoEnum'
+        mensagem:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - mensagem
+      - servico
+    PaginatedAdminUsuarioList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUsuario'
+    PaginatedDepoimentoList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Depoimento'
+    PaginatedHistoricoLoginList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoricoLogin'
+    PaginatedMensagemList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Mensagem'
+    PatchedAdminUsuarioRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 120
+        telefone:
+          type: string
+          minLength: 1
+          maxLength: 30
+        perfil:
+          type: string
+          minLength: 1
+        is_active:
+          type: boolean
+    PatchedDepoimentoRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        profissao:
+          type: string
+          minLength: 1
+          maxLength: 120
+        mensagem:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    PatchedMensagemRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          maxLength: 100
+        servico:
+          $ref: '#/components/schemas/ServicoEnum'
+        mensagem:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    PatchedUsuarioRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 120
+        telefone:
+          type: string
+          minLength: 1
+          maxLength: 30
+    RedefinirSenhaRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        codigo:
+          type: string
+          minLength: 6
+          maxLength: 6
+        nova_senha:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - codigo
+      - email
+      - nova_senha
+    ServicoEnum:
+      enum:
+      - NOIVAS
+      - AUDIOVISUAL
+      - CORTE_CABELO
+      - CARACTERIZACAO
+      - OUTROS
+      type: string
+      description: |-
+        * `NOIVAS` - Noivas
+        * `AUDIOVISUAL` - Audiovisual
+        * `CORTE_CABELO` - Corte de cabelo
+        * `CARACTERIZACAO` - Caracterização
+        * `OUTROS` - Outros
+    StatusEnum:
+      enum:
+      - SUCESSO
+      - FALHA
+      type: string
+      description: |-
+        * `SUCESSO` - Sucesso
+        * `FALHA` - Falha
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - refresh
+    Usuario:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nome:
+          type: string
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          readOnly: true
+        telefone:
+          type: string
+          maxLength: 30
+        perfil:
+          type: string
+          readOnly: true
+        criado_em:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - criado_em
+      - email
+      - id
+      - nome
+      - perfil
+      - telefone
+    UsuarioRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 120
+        telefone:
+          type: string
+          minLength: 1
+          maxLength: 30
+      required:
+      - nome
+      - telefone
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

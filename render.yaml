@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: api-camila-lee
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn Api_camila_lee.wsgi:application"
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: NUM_PROXIES
+        value: "1"
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_SENHA
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: camila-lee-db
+          property: connectionString
+databases:
+  - name: camila-lee-db
+    plan: free
